@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>红色足迹 · 大学生党员办实事清单（小程序Demo）</title>
+<style>
+:root{
+  --red:#C7000B; --red2:#E03A2B; --red-bg:#FDF1EF;
+  --ink:#22252A; --sub:#8A8F99; --line:#EFEFF1;
+  --bg:#F5F5F7; --green:#1F9D63; --orange:#E8830C; --blue:#2B6CB0;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#3A3B40;color:var(--ink);font-size:14px}
+#phone{position:relative;width:392px;height:800px;margin:24px auto;background:var(--bg);border-radius:36px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);display:flex;flex-direction:column}
+@media (max-width:480px){
+  body{background:var(--bg)}
+  #phone{width:100%;height:100vh;height:100dvh;margin:0;border-radius:0;box-shadow:none}
+}
+/* 顶部 */
+.topbar{background:linear-gradient(135deg,#B00A12,#D43C2F);color:#fff;padding:18px 18px 16px;flex-shrink:0}
+.topbar .sys{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-bottom:12px}
+.topbar h1{font-size:18px;font-weight:600;letter-spacing:1px}
+.topbar .sub{font-size:12px;opacity:.85;margin-top:4px}
+.role-switch{display:flex;gap:6px;margin-top:12px;background:rgba(255,255,255,.15);border-radius:20px;padding:3px}
+.role-switch button{flex:1;border:0;background:transparent;color:#fff;font-size:11px;padding:6px 0;border-radius:16px;cursor:pointer;opacity:.8}
+.role-switch button.on{background:#fff;color:var(--red);font-weight:600;opacity:1}
+/* 主区域 */
+#view{flex:1;overflow-y:auto;padding:14px 14px 20px;-webkit-overflow-scrolling:touch}
+#view::-webkit-scrollbar{width:0}
+/* 底部Tab */
+#tabbar{flex-shrink:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 14px}
+#tabbar button{flex:1;border:0;background:none;cursor:pointer;color:var(--sub);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tabbar button .ico{font-size:20px;line-height:1}
+#tabbar button.on{color:var(--red);font-weight:600}
+#tabbar button.center .ico{width:44px;height:44px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin-top:-18px;box-shadow:0 4px 10px rgba(199,0,11,.35)}
+/* 通用组件 */
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.sec-title{font-size:15px;font-weight:600;margin:16px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec-title .more{font-size:12px;color:var(--sub);font-weight:400;cursor:pointer}
+.btn{display:inline-block;border:0;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer;background:var(--red);color:#fff;text-align:center}
+.btn.block{display:block;width:100%}
+.btn.ghost{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn.gray{background:#F0F0F2;color:#555}
+.btn.green{background:var(--green)}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:6px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;line-height:1.6;white-space:nowrap}
+.tag.archived{background:#E7F6EE;color:var(--green)}
+.tag.branch,.tag.review{background:#FdF3E3;color:var(--orange)}
+.tag.public{background:#E9F1FA;color:var(--blue)}
+.tag.returned,.tag.rejected{background:#FDECEA;color:var(--red)}
+.tag.draft{background:#F0F0F2;color:var(--sub)}
+.muted{color:var(--sub);font-size:12px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+/* 首页 */
+.hero{background:linear-gradient(135deg,#C7000B,#E05A3A);border-radius:12px;color:#fff;padding:18px;margin-bottom:12px}
+.hero .num{font-size:34px;font-weight:700}
+.hero .grid{display:flex;margin-top:14px;text-align:center}
+.hero .grid>div{flex:1;border-right:1px solid rgba(255,255,255,.25)}
+.hero .grid>div:last-child{border:0}
+.hero .grid b{display:block;font-size:18px}
+.hero .grid span{font-size:11px;opacity:.85}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.todo:last-child{border:0}
+.todo .dot{width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:6px;flex-shrink:0}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.quick div{cursor:pointer;padding:10px 0}
+.quick .qi{font-size:26px;margin-bottom:6px}
+.quick span{font-size:11px;color:#555}
+.notice{background:var(--red-bg);border-left:3px solid var(--red);padding:10px 12px;border-radius:6px;font-size:12px;color:#8a3a30;line-height:1.7}
+/* 清单 */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:6px 14px;border-radius:16px;background:#fff;color:#555;font-size:12px;cursor:pointer;border:1px solid var(--line)}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red)}
+.item-card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.item-card h3{font-size:15px;margin:8px 0 6px;line-height:1.5}
+.item-card .meta{display:flex;gap:14px;color:var(--sub);font-size:12px;margin-top:8px}
+/* 详情 */
+.kv{display:flex;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.7}
+.kv:last-child{border:0}
+.kv .k{width:88px;flex-shrink:0;color:var(--sub)}
+.kv .v{flex:1}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.file{width:72px;text-align:center}
+.file .thumb{width:72px;height:60px;background:linear-gradient(135deg,#F3E6E3,#EED7D2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.file span{font-size:10px;color:var(--sub);display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{position:relative;padding-left:18px}
+.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding:8px 0}
+.tl-item:before{content:"";position:absolute;left:-17px;top:14px;width:8px;height:8px;border-radius:50%;background:#D8D8DC}
+.tl-item.cur:before{background:var(--red);box-shadow:0 0 0 3px var(--red-bg)}
+.tl-item .t{font-size:11px;color:var(--sub);margin-top:2px}
+.action-bar{display:flex;gap:10px;margin-top:6px}
+.action-bar .btn{flex:1}
+/* 表单 */
+.f-group{margin-bottom:14px}
+.f-label{font-size:13px;font-weight:600;margin-bottom:6px}
+.f-label i{color:var(--red);font-style:normal;margin-right:2px}
+.f-input,.f-select,.f-textarea{width:100%;border:1px solid #E2E2E6;border-radius:8px;padding:10px 12px;font-size:13px;background:#FAFAFB;font-family:inherit;color:var(--ink)}
+.f-textarea{min-height:74px;resize:vertical;line-height:1.6}
+.f-row{display:flex;gap:10px}
+.f-row>div{flex:1}
+.f-hint{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.6}
+.upload{border:1.5px dashed #D9C3C0;border-radius:8px;padding:14px;text-align:center;color:var(--sub);font-size:12px;cursor:pointer;background:#FDF9F8}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#555;line-height:1.7;margin:12px 0}
+.check input{margin-top:3px}
+/* 成绩 */
+.score-head{background:linear-gradient(135deg,#B00A12,#D43C2F);border-radius:12px;color:#fff;padding:20px;text-align:center;margin-bottom:12px}
+.score-head .big{font-size:44px;font-weight:700}
+.meter{margin:12px 0}
+.meter .m-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.meter .bar{height:8px;background:#F0F0F2;border-radius:4px;overflow:hidden}
+.meter .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--red2));border-radius:4px}
+/* 档案时间轴 */
+.arc-item{position:relative;padding:0 0 16px 22px}
+.arc-item:before{content:"";position:absolute;left:5px;top:6px;bottom:-2px;width:2px;background:#E8D5D2}
+.arc-item:last-child:before{display:none}
+.arc-item .a-dot{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--red)}
+/* 统计 */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-grid .card{margin:0;text-align:center}
+.stat-grid b{font-size:26px;color:var(--red);display:block}
+.hbar{margin:10px 0}
+.hbar .hb-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.hbar .hb-track{height:10px;background:#F0F0F2;border-radius:5px;overflow:hidden}
+.hbar .hb-track i{display:block;height:100%;background:var(--red);border-radius:5px}
+/* 弹层 */
+#modal-mask{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:50;border-radius:inherit}
+#modal-mask.show{display:flex}
+#modal{background:#fff;width:100%;max-height:78%;overflow-y:auto;border-radius:16px 16px 0 0;padding:20px}
+#modal h3{font-size:16px;margin-bottom:12px}
+#toast{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 22px;border-radius:10px;font-size:13px;display:none;z-index:99;max-width:80%;text-align:center;line-height:1.7}
+.back-btn{background:none;border:0;color:var(--sub);font-size:13px;cursor:pointer;margin-bottom:10px;padding:0}
+.empty{text-align:center;color:var(--sub);padding:40px 0;font-size:13px}
+.report-table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}
+.report-table td,.report-table th{border:1px solid #E5E5E8;padding:6px 8px;text-align:left}
+.report-table th{background:#FAF3F2}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="topbar">
+    <div class="sys"><span id="clock">9:41</span><span>小程序 Demo · 数据为演示样例</span></div>
+    <h1 id="page-title">红色足迹 · 党员办实事清单</h1>
+    <div class="sub" id="page-sub">人文传媒学院学生第一党支部</div>
+    <div class="role-switch" id="role-switch"></div>
+  </div>
+  <main id="view"></main>
+  <nav id="tabbar"></nav>
+  <div id="modal-mask"><div id="modal"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+/* ================= 数据与状态 ================= */
+var CATS = ["学业帮扶","生活服务","志愿公益","学风建设","心理关怀","就业帮扶","安全稳定","其他"];
+var STATUS = {
+  draft:{t:"草稿",c:"draft"}, branch:{t:"支部初审中",c:"branch"},
+  review:{t:"学院复审中",c:"review"}, public:{t:"公示中",c:"public"},
+  archived:{t:"已归档",c:"archived"}, returned:{t:"退回补正",c:"returned"}, rejected:{t:"已驳回",c:"rejected"}
+};
+var ROLES = {
+  pre:{name:"李同学",label:"预备党员",branch:"学生第一党支部",period:"预备期 2026-03-10 至 2027-03-09",stage:"第3考察季度"},
+  full:{name:"王同学",label:"正式党员",branch:"学生第一党支部",period:"入党时间 2024-11-20",stage:"2026年度民主评议"},
+  admin:{name:"江书记",label:"支部书记",branch:"学生第一党支部",period:"审核管理端",stage:""}
+};
+function seedItems(){ return [
+  {id:1,owner:"pre",cat:"学业帮扶",title:"结对帮扶高等数学学业困难同学",source:"同学反映",target:"2025级3名学业困难同学",bg:"班级3名同学高数期中不及格，学习信心不足。",measure:"组建一对三帮扶小组，每周二、周四晚在文科楼自习室讲题2小时，建立错题本并逐周复盘。",start:"2026-10-13",end:"2026-11-30",people:12,hours:18,times:6,done:"已完成",result:"3名同学补考全部通过，平均分提升21分。",summary:"帮扶要因人而异，讲题之外更要帮助重建学习节奏。",files:["帮扶记录表.pdf","讲题现场.jpg"],status:"archived",quarter:"2026年第4季度",contact:"该生帮扶扎实，过程记录完整，体现了服务意识。——培养联系人 陈老师",tl:[{t:"2026-11-30 20:12",by:"李同学",text:"提交填报"},{t:"2026-12-01 09:20",by:"江书记",text:"支部初审通过"},{t:"2026-12-02 15:40",by:"学院组织员",text:"学院复审通过"},{t:"2026-12-08 17:00",by:"系统",text:"公示期满无异议，自动归档"}]},
+  {id:2,owner:"pre",cat:"生活服务",title:"考研自习室占座治理与共享座位登记",source:"主动发现",target:"考研自习室全体使用者",bg:"期末自习室占座现象严重，座位利用率低。",measure:"设计共享座位登记二维码，每日巡查两次，联合支部党员轮值劝导，建立离座超1小时释放规则。",start:"2026-12-10",end:"2026-12-25",people:86,hours:12,times:8,done:"阶段性完成",result:"占座投诉明显下降，高峰时段座位利用率提升。",summary:"规则执行需要耐心沟通，后续推动形成长效机制。",files:["巡查记录.jpg","登记二维码.png"],status:"public",quarter:"2026年第4季度",contact:"",tl:[{t:"2026-12-22 18:30",by:"李同学",text:"提交填报"},{t:"2026-12-23 10:05",by:"江书记",text:"支部初审通过"},{t:"2026-12-24 11:00",by:"学院组织员",text:"复审通过，进入公示（5个工作日）"}]},
+  {id:3,owner:"pre",cat:"安全稳定",title:"宿舍安全用电宣传进楼栋",source:"组织交办",target:"7号宿舍楼全体学生",bg:"冬季大功率电器使用增多，存在安全隐患。",measure:"配合宿管逐层发放宣传单，讲解违规电器危害。",start:"2026-12-15",end:"2026-12-16",people:120,hours:3,times:1,done:"已完成",result:"完成7层楼宣传覆盖。",summary:"宣传形式较单一，下次可加入案例短视频。",files:["宣传单页.jpg"],status:"returned",returnReason:"缺少过程性照片，仅有宣传单页；具体措施描述过于笼统，请补充本人实际开展的工作细节后重新提交。",quarter:"2026年第4季度",contact:"",tl:[{t:"2026-12-17 09:10",by:"李同学",text:"提交填报"},{t:"2026-12-18 14:22",by:"江书记",text:"退回补正：材料与过程描述需补充"}]},
+  {id:4,owner:"pre",cat:"志愿公益",title:"新生入党启蒙答疑志愿服务",source:"支部指派",target:"2026级新生",bg:"新生对入党流程与要求了解不足。",measure:"在新生年级大会后设置答疑摊位，整理常见20问手册，现场解答并登记跟进名单。",start:"2026-09-20",end:"2026-09-20",people:65,hours:4,times:1,done:"已完成",result:"发放手册120份，登记有意向跟进新生18人。",summary:"把政策讲成新生听得懂的话，自己也加深了理解。",files:["答疑现场.jpg","20问手册.pdf"],status:"archived",quarter:"2026年第3季度",contact:"主动承担启蒙答疑，群众基础好。——培养联系人 陈老师",tl:[{t:"2026-09-21 08:00",by:"李同学",text:"提交填报"},{t:"2026-09-22 10:00",by:"江书记",text:"支部初审通过"},{t:"2026-09-30 16:00",by:"系统",text:"公示期满，归档"}]},
+  {id:5,owner:"full",cat:"就业帮扶",title:"毕业生简历门诊一对一辅导",source:"主动发现",target:"2027届毕业生",bg:"部分同学简历投出后反馈率低，缺少针对性修改。",measure:"收集典型问题简历10份，每周三下午开设简历门诊，逐份提出修改意见并跟踪投递结果。",start:"2026-11-05",end:"2026-12-05",people:23,hours:16,times:5,done:"已完成",result:"23份简历完成修改，其中9人获得面试邀约。",summary:"把自身求职经验转化为可复用的方法，成就感很强。",files:["门诊登记表.pdf","辅导现场.jpg"],status:"archived",quarter:"2026年度",contact:"",tl:[{t:"2026-12-06 09:00",by:"王同学",text:"提交填报"},{t:"2026-12-08 10:00",by:"江书记",text:"支部初审通过"},{t:"2026-12-16 17:00",by:"系统",text:"公示期满，归档"}]},
+  {id:6,owner:"full",cat:"志愿公益",title:"校园旧书漂流共享计划",source:"主动发现",target:"全院学生",bg:"教材与考研资料闲置浪费，低年级购书负担重。",measure:"在学院大厅设置漂流书架，制定捐赠与借阅登记规则，组织党员志愿者每周整理维护。",start:"2026-12-12",end:"2026-12-30",people:150,hours:10,times:4,done:"持续推进中",result:"已募集图书260册，借阅登记180人次。",summary:"项目可持续性强，计划申报支部品牌项目。",files:["书架照片.jpg","借阅台账.xlsx"],status:"review",quarter:"2026年度",contact:"",tl:[{t:"2026-12-20 19:00",by:"王同学",text:"提交填报"},{t:"2026-12-21 09:30",by:"江书记",text:"支部初审通过，报学院复审"}]},
+  {id:7,owner:"full",cat:"心理关怀",title:"心理关怀朋辈倾听值班",source:"支部指派",target:"有需要倾诉的同学",bg:"期末焦虑情绪多发，同学需要低门槛倾诉渠道。",measure:"参加心理中心朋辈培训后，每周五晚在辅导室值班倾听，严格遵守保密与转介规范。",start:"2026-12-01",end:"2026-12-31",people:8,hours:8,times:4,done:"持续推进中",result:"完成朋辈倾听8人次，按规范转介1例。",summary:"学会了倾听比建议更重要，边界意识更强了。",files:["值班记录表.pdf"],status:"branch",quarter:"2026年度",contact:"",tl:[{t:"2026-12-24 20:10",by:"王同学",text:"提交填报，待支部初审"}]}
+];}
+var S;
+function load(){ try{ var raw=localStorage.getItem("dy_demo_v1"); S=raw?JSON.parse(raw):null; }catch(e){S=null;}
+  if(!S||!S.items){ S={role:"pre",route:"home",filter:"all",items:seedItems(),editId:null}; }
+}
+function save(){ try{ localStorage.setItem("dy_demo_v1",JSON.stringify(S)); }catch(e){} }
+load();
+
+/* ================= 工具 ================= */
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._tm); t._tm=setTimeout(function(){t.style.display="none";},2200); }
+function go(route){ location.hash="#/"+route; }
+function tag(st){ return '<span class="tag '+STATUS[st].c+'">'+STATUS[st].t+'</span>'; }
+function myItems(role){ return S.items.filter(function(i){return i.owner===role;}); }
+function archivedCount(role){ return myItems(role).filter(function(i){return i.status==="archived";}).length; }
+function sumField(role,f){ return myItems(role).filter(function(i){return i.status==="archived";}).reduce(function(a,i){return a+(+i[f]||0);},0); }
+function itemById(id){ return S.items.filter(function(i){return i.id===id;})[0]; }
+function openModal(html){ var m=document.getElementById("modal"); m.innerHTML=html; document.getElementById("modal-mask").classList.add("show"); }
+function closeModal(){ document.getElementById("modal-mask").classList.remove("show"); }
+document.getElementById("modal-mask").addEventListener("click",function(e){ if(e.target===this) closeModal(); });
+
+/* ================= 路由与框架 ================= */
+var STUDENT_TABS=[["home","首页","⌂"],["list","清单","☰"],["form","填报","＋"],["score","成绩","★"],["profile","我的","☺"]];
+var ADMIN_TABS=[["review","审核","✓"],["ledger","台账","☰"],["stats","统计","▦"],["publicity","公示","⚑"],["profile","我的","☺"]];
+function baseRoute(r){ return r.split("/")[0]; }
+window.addEventListener("hashchange",function(){
+  var h=location.hash.replace(/^#\//,"")||"home";
+  S.route=h; render();
+});
+function setRole(r){ S.role=r; S.route=r==="admin"?"review":"home"; S.filter="all"; save(); go(S.route); render(); }
+function render(){
+  var r=baseRoute(S.route);
+  var isAdmin=S.role==="admin";
+  /* 角色切换 */
+  var rs=document.getElementById("role-switch");
+  rs.innerHTML=["pre","full","admin"].map(function(k){
+    return '<button class="'+(S.role===k?"on":"")+'" onclick="setRole(\''+k+'\')">'+ROLES[k].name+" · "+ROLES[k].label+"</button>";
+  }).join("");
+  document.getElementById("page-sub").textContent=ROLES[S.role].branch+(ROLES[S.role].stage?" · "+ROLES[S.role].stage:"");
+  /* Tab */
+  var tabs=isAdmin?ADMIN_TABS:STUDENT_TABS;
+  var hideTab=["detail","archive","formEdit"].indexOf(r)>=0;
+  var tb=document.getElementById("tabbar");
+  tb.style.display=hideTab?"none":"flex";
+  tb.innerHTML=tabs.map(function(t){
+    var on=r===t[0]||(r==="archive"&&t[0]==="profile");
+    return '<button class="'+(on?"on":"")+(t[0]==="form"?" center":"")+'" onclick="'+(t[0]==="form"?"newForm()":"go('"+t[0]+"')")+'"><span class="ico">'+t[2]+'</span><span>'+t[1]+'</span></button>';
+  }).join("");
+  var v=document.getElementById("view");
+  var fn={home:renderHome,list:renderList,form:renderForm,score:renderScore,profile:renderProfile,archive:renderArchive,detail:renderDetail,review:renderReview,ledger:renderLedger,stats:renderStats,publicity:renderPublicity}[r]||renderHome;
+  v.innerHTML=fn(); v.scrollTop=0;
+}
+
+/* ================= 学生端：首页 ================= */
+function renderHome(){
+  var role=S.role==="admin"?"pre":S.role;
+  var R=ROLES[role], items=myItems(role);
+  var returned=items.filter(function(i){return i.status==="returned";});
+  var reviewing=items.filter(function(i){return ["branch","review"].indexOf(i.status)>=0;});
+  var publics=items.filter(function(i){return i.status==="public";});
+  var score=calcScore(role);
+  var todos="";
+  returned.forEach(function(i){ todos+='<div class="todo" onclick="go(\'detail/'+i.id+'\')"><span class="dot"></span><div><b>「'+esc(i.title)+'」被退回补正</b><div class="muted">请在支部要求时限内修改后重新提交</div></div></div>'; });
+  if(role==="pre") todos+='<div class="todo"><span class="dot" style="background:var(--orange)"></span><div><b>第4季度思想汇报待提交</b><div class="muted">截止 2026-12-31，与季度办实事记录关联归档</div></div></div>';
+  if(role==="pre") todos+='<div class="todo"><span class="dot" style="background:var(--blue)"></span><div><b>本季度至少完成1件归档实事</b><div class="muted">当前季度已归档 '+items.filter(function(i){return i.status==="archived"&&i.quarter.indexOf("第4")>=0;}).length+' 件</div></div></div>';
+  if(role==="full") todos+='<div class="todo"><span class="dot" style="background:var(--orange)"></span><div><b>2026年度民主评议材料汇总中</b><div class="muted">本学期需归档实事满2件，当前 '+archivedCount("full")+' 件</div></div></div>';
+  if(!todos) todos='<div class="empty">暂无待办，去填报一件实事吧</div>';
+  return ''+
+  '<div class="hero"><div class="row between"><div><div style="font-size:12px;opacity:.85">'+R.label+" · "+R.name+'</div><div class="num">'+score.total+'<span style="font-size:14px;font-weight:400"> 分</span></div><div style="font-size:12px;opacity:.9">'+(role==="pre"?"预备期总评（转正参考线 80 分）":"2026年度评议成绩（90 分以上可推荐优秀）")+'</div></div><div style="font-size:40px">'+(role==="pre"?"🌱":"⭐")+'</div></div>'+
+  '<div class="grid"><div><b>'+archivedCount(role)+'</b><span>归档实事</span></div><div><b>'+sumField(role,"people")+'</b><span>服务人次</span></div><div><b>'+sumField(role,"hours")+'</b><span>服务时长(h)</span></div></div></div>'+
+  '<div class="card"><div class="sec-title" style="margin:0 0 4px">待办提醒</div>'+todos+'</div>'+
+  '<div class="sec-title">快捷入口</div><div class="card quick">'+
+  '<div onclick="newForm()"><div class="qi">📝</div><span>实事填报</span></div>'+
+  '<div onclick="go(\'list\')"><div class="qi">📋</div><span>我的清单</span></div>'+
+  '<div onclick="go(\'archive\')"><div class="qi">🕒</div><span>成长档案</span></div>'+
+  '<div onclick="go(\'score\')"><div class="qi">📊</div><span>'+(role==="pre"?"考察成绩":"评议成绩")+'</span></div></div>'+
+  '<div class="sec-title">办理中的实事 <span class="more" onclick="go(\'list\')">全部 ›</span></div>'+
+  (reviewing.concat(publics).length?reviewing.concat(publics).map(itemCard).join(""):'<div class="card muted">暂无在办事项，已归档记录请在清单中查看</div>')+
+  '<div class="notice">填报提醒：办实事须记录本人实际承担的工作，材料真实可追溯；涉及服务对象的个人信息请脱敏后上传。弄虚作假实行一票否决。</div>';
+}
+function itemCard(i){
+  return '<div class="item-card" onclick="go(\'detail/'+i.id+'\')"><div class="row between"><span class="muted">'+esc(i.cat)+' · '+esc(i.quarter)+'</span>'+tag(i.status)+'</div><h3>'+esc(i.title)+'</h3>'+
+  '<div class="muted" style="line-height:1.6">'+esc(i.result||i.measure).slice(0,52)+'…</div>'+
+  '<div class="meta"><span>👥 '+i.people+' 人次</span><span>⏱ '+i.hours+' 小时</span><span>📅 '+esc(i.end)+'</span></div></div>';
+}
+
+/* ================= 学生端：清单 ================= */
+function renderList(){
+  var role=S.role==="admin"?"pre":S.role;
+  var filters=[["all","全部"],["branch","审核中"],["public","公示中"],["archived","已归档"],["returned","退回补正"]];
+  var items=myItems(role).filter(function(i){
+    if(S.filter==="all")return true;
+    if(S.filter==="branch")return ["branch","review"].indexOf(i.status)>=0;
+    return i.status===S.filter;
+  }).sort(function(a,b){return b.id-a.id;});
+  return '<div class="chips">'+filters.map(function(f){
+    return '<div class="chip '+(S.filter===f[0]?"on":"")+'" onclick="S.filter=\''+f[0]+'\';save();render()">'+f[1]+'</div>';
+  }).join("")+'</div>'+
+  (items.length?items.map(itemCard).join(""):'<div class="empty">该状态下暂无记录</div>')+
+  '<button class="btn block" onclick="newForm()">＋ 填报新实事</button>';
+}
+
+/* ================= 学生端：填报 ================= */
+function renderForm(){
+  var e=S.editId?itemById(S.editId):null;
+  function val(k,d){ return e?esc(e[k]):(d||""); }
+  return '<div class="card"><b>实事清单填报</b><div class="muted" style="margin-top:4px">'+(e?"补正修改："+esc(e.title):"带 * 为必填项，提交后进入支部初审")+'</div></div>'+
+  '<div class="card">'+
+  '<div class="f-group"><div class="f-label"><i>*</i>实事类别</div><select class="f-select" id="f-cat">'+CATS.map(function(c){return '<option '+(e&&e.cat===c?"selected":"")+'>'+c+'</option>';}).join("")+'</select></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>事项名称</div><input class="f-input" id="f-title" maxlength="50" placeholder="一句话概括，≤50字" value="'+val("title")+'"></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>需求来源</div><select class="f-select" id="f-source">'+["主动发现","同学反映","支部指派","组织交办"].map(function(c){return '<option '+(e&&e.source===c?"selected":"")+'>'+c+'</option>';}).join("")+'</select></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>服务对象</div><input class="f-input" id="f-target" placeholder="个人姓名请脱敏，如：张同学" value="'+val("target")+'"><div class="f-hint">不得填写他人证件号、病史等敏感信息</div></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>背景与目标</div><textarea class="f-textarea" id="f-bg" placeholder="问题描述、预期达到的效果">'+val("bg")+'</textarea></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>具体措施与过程</div><textarea class="f-textarea" id="f-measure" placeholder="本人实际承担的具体工作，忌写集体成果">'+val("measure")+'</textarea></div>'+
+  '<div class="f-row f-group"><div><div class="f-label"><i>*</i>开始时间</div><input type="date" class="f-input" id="f-start" value="'+val("start","2026-12-20")+'"></div><div><div class="f-label"><i>*</i>结束时间</div><input type="date" class="f-input" id="f-end" value="'+val("end","2026-12-25")+'"></div></div>'+
+  '<div class="f-row f-group"><div><div class="f-label"><i>*</i>服务人次</div><input type="number" class="f-input" id="f-people" value="'+(e?e.people:"")+'"></div><div><div class="f-label"><i>*</i>累计时长(h)</div><input type="number" class="f-input" id="f-hours" value="'+(e?e.hours:"")+'"></div><div><div class="f-label"><i>*</i>开展次数</div><input type="number" class="f-input" id="f-times" value="'+(e?e.times:"")+'"></div></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>完成情况</div><select class="f-select" id="f-done">'+["已完成","阶段性完成","持续推进中"].map(function(c){return '<option '+(e&&e.done===c?"selected":"")+'>'+c+'</option>';}).join("")+'</select></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>结果描述</div><textarea class="f-textarea" id="f-result" placeholder="量化或可被验证的结果">'+val("result")+'</textarea></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>自我总结（≤300字）</div><textarea class="f-textarea" id="f-summary" placeholder="收获与不足">'+val("summary")+'</textarea></div>'+
+  '<div class="f-group"><div class="f-label"><i>*</i>证明材料</div><div class="upload" onclick="addFile()">📎 点击添加示例材料（照片/视频/PDF）<br><span class="f-hint">至少1项过程性材料；照片≤9张、单张≤10MB，视频≤3分钟</span></div><div class="files" id="f-files">'+tempFiles.map(fileThumb).join("")+'</div></div>'+
+  '<label class="check"><input type="checkbox" id="f-promise"><span>本人承诺所填报内容与证明材料真实有效，如有弄虚作假，接受一票否决及相应纪律处理。</span></label>'+
+  '<button class="btn block" onclick="submitForm()">'+(e?"重新提交（进入支部初审）":"提交并进入支部初审")+'</button>'+
+  (e?'<button class="btn gray block" style="margin-top:8px" onclick="S.editId=null;tempFiles=[];go(\'detail/'+e.id+'\')">取消</button>':"")+
+  '</div>';
+}
+var tempFiles=[];
+function newForm(){ S.editId=null; tempFiles=[]; go("form"); render(); }
+function editItem(id){ var i=itemById(id); S.editId=id; tempFiles=i.files.slice(); go("form"); }
+function fileThumb(f){ return '<div class="file"><div class="thumb">📄</div><span>'+esc(f)+'</span></div>'; }
+function addFile(){ tempFiles.push("过程照片_"+(tempFiles.length+1)+".jpg"); document.getElementById("f-files").innerHTML=tempFiles.map(fileThumb).join(""); toast("已添加示例材料（演示）"); }
+function g(id){ var el=document.getElementById(id); return el?el.value.trim():""; }
+function submitForm(){
+  var required=["f-title","f-target","f-bg","f-measure","f-result","f-summary","f-people","f-hours","f-times"];
+  for(var k=0;k<required.length;k++){ if(!g(required[k])){ toast("请完整填写所有必填项"); return; } }
+  if(!document.getElementById("f-promise").checked){ toast("请先勾选真实性承诺"); return; }
+  var files=tempFiles.slice();
+  if(!files.length){ toast("请至少上传1项证明材料"); return; }
+  var now="2026-12-26 10:00";
+  if(S.editId){
+    var e=itemById(S.editId);
+    ["cat","title","source","target","bg","measure","start","end","done","result","summary"].forEach(function(k){ e[k]=g("f-"+k); });
+    e.people=+g("f-people");e.hours=+g("f-hours");e.times=+g("f-times");
+    e.files=files; e.status="branch"; delete e.returnReason;
+    e.tl.push({t:now,by:ROLES[S.role].name,text:"补正后重新提交，待支部初审"});
+    S.editId=null;
+  }else{
+    var id=S.items.reduce(function(m,i){return Math.max(m,i.id);},0)+1;
+    S.items.push({id:id,owner:S.role,cat:g("f-cat"),title:g("f-title"),source:g("f-source"),target:g("f-target"),bg:g("f-bg"),measure:g("f-measure"),start:g("f-start"),end:g("f-end"),people:+g("f-people"),hours:+g("f-hours"),times:+g("f-times"),done:g("f-done"),result:g("f-result"),summary:g("f-summary"),files:files,status:"branch",quarter:S.role==="pre"?"2026年第4季度":"2026年度",contact:"",tl:[{t:now,by:ROLES[S.role].name,text:"提交填报，待支部初审"}]});
+  }
+  tempFiles=[]; save(); toast("已提交，等待支部初审"); go("list");
+}
+
+/* ================= 详情（学生/管理共用） ================= */
+function renderDetail(){
+  var id=+S.route.split("/")[1]; var i=itemById(id);
+  if(!i) return '<div class="empty">记录不存在</div>';
+  var isAdmin=S.role==="admin";
+  var actions="";
+  if(!isAdmin&&i.status==="returned") actions='<div class="action-bar"><button class="btn" onclick="editItem('+i.id+')">修改并重新提交</button></div>';
+  if(isAdmin&&i.status==="branch") actions='<div class="action-bar"><button class="btn gray" onclick="auditAction('+i.id+',\'return\')">退回补正</button><button class="btn ghost" onclick="auditAction('+i.id+',\'reject\')">驳回</button><button class="btn" onclick="auditAction('+i.id+',\'pass\')">初审通过</button></div>';
+  if(isAdmin&&i.status==="review") actions='<div class="action-bar"><button class="btn gray" onclick="auditAction('+i.id+',\'return\')">退回补正</button><button class="btn" onclick="auditAction('+i.id+',\'pass\')">复审通过并公示</button></div>';
+  if(isAdmin&&i.status==="public") actions='<div class="action-bar"><button class="btn green" onclick="auditAction('+i.id+',\'archive\')">模拟公示期满 · 归档</button></div>';
+  return '<button class="back-btn" onclick="history.back()">‹ 返回</button>'+
+  '<div class="card"><div class="row between"><span class="muted">'+esc(i.cat)+' · 编号 2026-01-'+String(i.id).padStart(3,"0")+'</span>'+tag(i.status)+'</div><h3 style="margin-top:8px;line-height:1.5">'+esc(i.title)+'</h3><div class="muted">填报人：'+ROLES[i.owner].name+'（'+ROLES[i.owner].label+'）</div></div>'+
+  (i.returnReason?'<div class="notice" style="margin-bottom:12px"><b>退回意见：</b>'+esc(i.returnReason)+'</div>':"")+
+  '<div class="card"><div class="kv"><span class="k">需求来源</span><span class="v">'+esc(i.source)+'</span></div>'+
+  '<div class="kv"><span class="k">服务对象</span><span class="v">'+esc(i.target)+'</span></div>'+
+  '<div class="kv"><span class="k">背景与目标</span><span class="v">'+esc(i.bg)+'</span></div>'+
+  '<div class="kv"><span class="k">措施与过程</span><span class="v">'+esc(i.measure)+'</span></div>'+
+  '<div class="kv"><span class="k">起止时间</span><span class="v">'+esc(i.start)+' 至 '+esc(i.end)+'</span></div>'+
+  '<div class="kv"><span class="k">量化成果</span><span class="v">服务 '+i.people+' 人次 · '+i.hours+' 小时 · '+i.times+' 次</span></div>'+
+  '<div class="kv"><span class="k">完成情况</span><span class="v">'+esc(i.done)+'：'+esc(i.result)+'</span></div>'+
+  '<div class="kv"><span class="k">自我总结</span><span class="v">'+esc(i.summary)+'</span></div>'+
+  '<div class="kv"><span class="k">证明材料</span><span class="v"><div class="files">'+i.files.map(fileThumb).join("")+'</div></span></div></div>'+
+  (i.contact?'<div class="card"><b style="font-size:13px">培养联系人意见</b><div class="muted" style="margin-top:6px;line-height:1.8">'+esc(i.contact)+'</div></div>':"")+
+  (isAdmin&&i.owner==="pre"?'<div class="card"><div class="f-label">培养联系人意见（代录）</div><textarea class="f-textarea" id="audit-contact" placeholder="预备党员事项须联系人背书">'+esc(i.contact)+'</textarea></div>':"")+
+  '<div class="card"><b style="font-size:13px">审核流转记录</b><div class="tl" style="margin-top:8px">'+i.tl.slice().reverse().map(function(t,idx){return '<div class="tl-item '+(idx===0?"cur":"")+'"><div>'+esc(t.text)+'</div><div class="t">'+esc(t.t)+' · '+esc(t.by)+'</div></div>';}).join("")+'</div></div>'+actions;
+}
+function auditAction(id,act){
+  var i=itemById(id); var now="2026-12-26 10:30";
+  var contactEl=document.getElementById("audit-contact");
+  if(contactEl&&contactEl.value.trim()) i.contact=contactEl.value.trim();
+  if(act==="pass"&&i.owner==="pre"&&!i.contact){ toast("预备党员事项须先填写培养联系人意见"); return; }
+  if(act==="pass"){
+    if(i.status==="branch"){ i.status="review"; i.tl.push({t:now,by:"江书记",text:"支部初审通过，报学院复审"}); }
+    else { i.status="public"; i.tl.push({t:now,by:"学院组织员",text:"复审通过，支部范围内公示5个工作日"}); }
+    toast("审核通过");
+  }else if(act==="return"){
+    openModal('<h3>填写退回补正意见</h3><textarea class="f-textarea" id="return-reason" placeholder="请具体说明需补充的内容"></textarea><button class="btn block" style="margin-top:12px" onclick="confirmReturn('+id+')">确认退回</button>');
+    return;
+  }else if(act==="reject"){
+    i.status="rejected"; i.tl.push({t:now,by:"江书记",text:"驳回：该事项不符合办实事认定范围"}); toast("已驳回，该事项不计分");
+  }else if(act==="archive"){
+    i.status="archived"; i.tl.push({t:now,by:"系统",text:"公示期满无异议，归档并计入成绩与成长档案"}); toast("已归档，成绩与档案已更新");
+  }
+  save(); render();
+}
+function confirmReturn(id){
+  var r=document.getElementById("return-reason").value.trim();
+  if(!r){ toast("退回意见必填"); return; }
+  var i=itemById(id); i.status="returned"; i.returnReason=r;
+  i.tl.push({t:"2026-12-26 10:30",by:S.role==="admin"?"江书记":"学院组织员",text:"退回补正："+r});
+  closeModal(); save(); toast("已退回填报人补正"); render();
+}
+
+/* ================= 学生端：成绩 ================= */
+function calcScore(role){
+  var n=archivedCount(role), dims;
+  if(role==="pre"){
+    dims=[["政治学习与思想汇报",25,22],["办实事数量与质量",30,Math.min(30,14+n*5)],["培养联系人与支部考察",25,22],["群众基础与满意度",10,9],["纪律与日常表现",10,10]];
+  }else{
+    dims=[["基础履职",30,27],["办实事数量与达标",25,Math.min(25,10+n*8)],["办实事质量与成效",20,Math.min(20,12+n*4)],["群众评价",15,13],["学习成长",10,9]];
+  }
+  var total=dims.reduce(function(a,d){return a+d[2];},0);
+  return {dims:dims,total:total};
+}
+function renderScore(){
+  var role=S.role==="admin"?"pre":S.role;
+  var sc=calcScore(role);
+  var grade=role==="pre"?(sc.total>=80?"达到按期转正量化参考线":"未达转正参考线，需补齐短板"):(sc.total>=90?"评议参考：可推荐优秀":sc.total>=60?"评议参考：合格区间":"评议参考：基本合格及以下");
+  return '<div class="score-head"><div style="font-size:13px;opacity:.9">'+(role==="pre"?"预备期考察总评（演示算法）":"2026年度评议成绩（演示算法）")+'</div><div class="big">'+sc.total+'</div><div style="font-size:13px">'+grade+'</div><div style="font-size:11px;opacity:.8;margin-top:8px">分数仅作评议参考，须结合定性评价，不唯分数定等次</div></div>'+
+  '<div class="card"><b style="font-size:14px">指标分明细（'+(role==="pre"?"预备党员口径":"正式党员口径")+'）</b>'+
+  sc.dims.map(function(d){return '<div class="meter"><div class="m-top"><span>'+d[0]+'</span><span><b>'+d[2]+'</b><span class="muted"> / '+d[1]+'分</span></span></div><div class="bar"><i style="width:'+Math.round(d[2]/d[1]*100)+'%"></i></div></div>';}).join("")+'</div>'+
+  '<div class="card"><b style="font-size:14px">加分 / 扣分 / 否决</b><div class="kv"><span class="k">加分项</span><span class="v">校级以上表彰、品牌项目等单项加2—5分，累计≤10分<br><span class="muted">本期：暂无</span></span></div><div class="kv"><span class="k">扣分项</span><span class="v">逾期填报每次扣2分；材料退回累计3次以上扣3分<br><span class="muted">本期：退回补正1次，暂不扣分</span></span></div><div class="kv"><span class="k">一票否决</span><span class="v" style="color:var(--red)">违纪违法、弄虚作假、造成恶劣影响者，当期成绩清零</span></div></div>'+
+  (role==="pre"?'<div class="notice">转正参考：预备期总评≥80 且无否决项，方可作为按期转正的量化参考；最终结果以支部大会讨论和上级党委审批为准。</div>':'<div class="notice">评议参考：年度≥90 可推荐优秀，60—89 为合格区间，＜60 建议基本合格及以下，由支部结合日常表现综合评定。</div>');
+}
+
+/* ================= 学生端：成长档案 ================= */
+function renderArchive(){
+  var role=S.role==="admin"?"pre":S.role;
+  var R=ROLES[role];
+  var items=myItems(role).filter(function(i){return i.status==="archived";}).sort(function(a,b){return a.end<b.end?1:-1;});
+  var events=items.map(function(i){return {date:i.end,title:i.title,desc:i.cat+" · 服务"+i.people+"人次 · "+i.hours+"小时",tag:"已归档"};});
+  if(role==="pre"){
+    events.push({date:"2026-09-30",title:"第3季度思想汇报与培养考察",desc:"培养联系人意见：政治立场坚定，作用发挥持续向好",tag:"考察"});
+    events.push({date:"2026-06-30",title:"第2季度思想汇报与培养考察",desc:"考察合格，联系人：陈老师",tag:"考察"});
+    events.push({date:"2026-03-10",title:"被接收为中共预备党员",desc:"支部大会通过，预备期一年",tag:"节点"});
+  }else{
+    events.push({date:"2026-06-20",title:"支部品牌项目立项",desc:"「简历门诊」入选支部年度品牌项目",tag:"加分"});
+    events.push({date:"2024-11-20",title:"按期转为正式党员",desc:"支部大会讨论通过，上级党委审批",tag:"节点"});
+  }
+  events.sort(function(a,b){return a.date<b.date?1:-1;});
+  return '<button class="back-btn" onclick="go(\'profile\')">‹ 返回</button>'+
+  '<div class="card"><div class="row between"><div><b>'+R.name+' · '+R.label+'</b><div class="muted" style="margin-top:4px">'+R.period+'</div></div><button class="btn sm" onclick="exportReport(\''+role+'\')">生成成长报告</button></div>'+
+  '<div class="row" style="margin-top:12px;text-align:center"><div style="flex:1"><b style="font-size:20px;color:var(--red)">'+archivedCount(role)+'</b><div class="muted">归档实事</div></div><div style="flex:1"><b style="font-size:20px;color:var(--red)">'+sumField(role,"people")+'</b><div class="muted">服务人次</div></div><div style="flex:1"><b style="font-size:20px;color:var(--red)">'+sumField(role,"hours")+'</b><div class="muted">服务时长</div></div></div></div>'+
+  '<div class="sec-title">成长时间轴（按学年 / '+(role==="pre"?"考察季度":"评议年度")+'归档）</div>'+
+  '<div class="card">'+events.map(function(e){return '<div class="arc-item"><span class="a-dot"></span><div class="row between"><b style="font-size:13px">'+esc(e.title)+'</b><span class="tag archived">'+e.tag+'</span></div><div class="muted" style="margin-top:4px;line-height:1.6">'+esc(e.desc)+'</div><div class="muted" style="font-size:11px;margin-top:2px">'+e.date+'</div></div>';}).join("")+'</div>'+
+  '<div class="notice">档案在校期间全量保留，毕业离校后转为只读并支持打包导出（PDF＋Excel），随组织关系转接使用。</div>';
+}
+function exportReport(role){
+  var R=ROLES[role], sc=calcScore(role);
+  var items=myItems(role).filter(function(i){return i.status==="archived";});
+  openModal('<h3>个人成长报告（预览）</h3>'+
+  '<div class="muted">'+R.name+" · "+R.label+" · "+R.branch+"<br>"+R.period+'</div>'+
+  '<table class="report-table"><tr><th>实事名称</th><th>类别</th><th>人次</th><th>时长</th></tr>'+
+  items.map(function(i){return '<tr><td>'+esc(i.title)+'</td><td>'+esc(i.cat)+'</td><td>'+i.people+'</td><td>'+i.hours+'h</td></tr>';}).join("")+'</table>'+
+  '<div class="kv"><span class="k">总成绩</span><span class="v"><b>'+sc.total+' 分</b>（'+(role==="pre"?"预备期考察口径":"年度评议口径")+'）</span></div>'+
+  '<div class="kv"><span class="k">材料附件</span><span class="v">含审核流转记录、考察意见汇总（正式版完整附后）</span></div>'+
+  '<button class="btn block" style="margin-top:12px" onclick="toast(\'正式版将导出PDF与Excel（演示）\');closeModal()">导出 PDF / Excel</button>');
+}
+
+/* ================= 我的 ================= */
+function renderProfile(){
+  var R=ROLES[S.role];
+  return '<div class="card"><div class="row"><div style="width:52px;height:52px;border-radius:50%;background:var(--red-bg);display:flex;align-items:center;justify-content:center;font-size:26px">'+(S.role==="admin"?"👔":S.role==="pre"?"🌱":"⭐")+'</div><div style="margin-left:12px"><b style="font-size:16px">'+R.name+'</b><div class="muted" style="margin-top:4px">'+R.label+' · '+R.branch+'</div><div class="muted">'+R.period+'</div></div></div></div>'+
+  (S.role!=="admin"?'<div class="card"><div class="kv" style="cursor:pointer" onclick="go(\'archive\')"><span class="v">🕒 我的成长档案</span><span class="muted">›</span></div><div class="kv"><span class="v">💬 消息中心</span><span class="tag returned">2 条未读</span></div><div class="kv"><span class="v">✍️ 真实性承诺</span><span class="muted">每次提交单独确认</span></div></div>':'<div class="card"><div class="kv"><span class="v">⚙️ 指标权重与达标线配置</span><span class="muted">学院党委 ›</span></div><div class="kv"><span class="v">🔐 数据权限与导出审计</span><span class="muted">›</span></div></div>')+
+  '<div class="card"><b style="font-size:13px">演示角色切换</b><div class="muted" style="margin:6px 0 10px">体验不同身份的页面与评估口径差异</div><div class="action-bar"><button class="btn sm '+(S.role==="pre"?"":"gray")+'" onclick="setRole(\'pre\')">预备党员</button><button class="btn sm '+(S.role==="full"?"":"gray")+'" onclick="setRole(\'full\')">正式党员</button><button class="btn sm '+(S.role==="admin"?"":"gray")+'" onclick="setRole(\'admin\')">支部书记</button></div></div>'+
+  '<button class="btn gray block" onclick="if(confirm(\'将清空本地演示操作并恢复初始数据\')){localStorage.removeItem(\'dy_demo_v1\');S={role:S.role,route:S.role===\'admin\'?\'review\':\'home\',filter:\'all\',items:seedItems(),editId:null};tempFiles=[];save();render();toast(\'已重置演示数据\')}">重置演示数据</button>'+
+  '<div class="muted" style="text-align:center;margin-top:14px;line-height:1.8">本Demo仅演示交互流程，数据保存在本机浏览器<br>正式版对接统一身份认证，按学院—支部—个人三级隔离数据</div>';
+}
+
+/* ================= 管理端：审核 ================= */
+function renderReview(){
+  var pend=S.items.filter(function(i){return ["branch","review"].indexOf(i.status)>=0;});
+  return '<div class="card row between"><div><b>审核工作台</b><div class="muted" style="margin-top:4px">待初审 '+S.items.filter(function(i){return i.status==="branch";}).length+' 件 · 待复审 '+S.items.filter(function(i){return i.status==="review";}).length+' 件</div></div><span style="font-size:30px">🗂</span></div>'+
+  '<div class="notice" style="margin-bottom:12px">审核要点：核对本人实际工作与过程性材料；预备党员事项须先由培养联系人背书；退回必须填写具体意见。</div>'+
+  (pend.length?pend.map(itemCard).join(""):'<div class="empty">待审事项已清零，可在学生端提交新填报后返回审核</div>')+
+  '<div class="sec-title">最近退回 / 驳回</div>'+
+  S.items.filter(function(i){return ["returned","rejected"].indexOf(i.status)>=0;}).map(itemCard).join("");
+}
+function renderLedger(){
+  return '<div class="card"><b>支部实事台账</b><div class="muted" style="margin-top:4px">共 '+S.items.length+' 条 · 支持按学期/类别/状态筛选（演示展示全部）</div></div>'+
+  S.items.slice().sort(function(a,b){return b.id-a.id;}).map(itemCard).join("")+
+  '<button class="btn block" onclick="toast(\'已生成 Excel 台账与 PDF 汇总（演示），正式版按数据权限导出并留痕\')">导出台账（Excel / PDF）</button>';
+}
+function renderStats(){
+  var total=S.items.length, arc=S.items.filter(function(i){return i.status==="archived";}).length;
+  var rate=Math.round(arc/total*100);
+  var byCat=CATS.map(function(c){return [c,S.items.filter(function(i){return i.cat===c;}).length];}).filter(function(x){return x[1]>0;}).sort(function(a,b){return b[1]-a[1];});
+  var max=byCat.length?byCat[0][1]:1;
+  var ppl=S.items.reduce(function(a,i){return a+(+i.people||0);},0);
+  var hrs=S.items.reduce(function(a,i){return a+(+i.hours||0);},0);
+  return '<div class="stat-grid"><div class="card"><b>'+total+'</b><span class="muted">累计填报</span></div><div class="card"><b>'+rate+'%</b><span class="muted">归档率</span></div><div class="card"><b>'+ppl+'</b><span class="muted">服务人次</span></div><div class="card"><b>'+hrs+'</b><span class="muted">累计时长(h)</span></div></div>'+
+  '<div class="card"><b style="font-size:14px">实事类别分布</b>'+byCat.map(function(c){return '<div class="hbar"><div class="hb-top"><span>'+c[0]+'</span><span>'+c[1]+' 件</span></div><div class="hb-track"><i style="width:'+Math.round(c[1]/max*100)+'%"></i></div></div>';}).join("")+'</div>'+
+  '<div class="card"><b style="font-size:14px">预警提示</b><div class="kv"><span class="k">填报预警</span><span class="v">连续一季度未填报党员名单（演示：无新增）</span></div><div class="kv"><span class="k">转正预警</span><span class="v">临近转正且总评不足80分的预备党员（仅提示，不自动下结论）</span></div><div class="kv"><span class="k">异议处理</span><span class="v">公示异议须3个工作日内核实处理</span></div></div>'+
+  '<button class="btn block" onclick="toast(\'已生成统计报表（演示）\')">导出统计报表</button>';
+}
+function renderPublicity(){
+  var pubs=S.items.filter(function(i){return i.status==="public";});
+  return '<div class="notice" style="margin-bottom:12px">公示仅展示事项摘要，不展示证明材料明细；公示期5个工作日，师生可实名提出异议，由学院组织员3个工作日内核实。</div>'+
+  (pubs.length?pubs.map(function(i){return '<div class="card"><div class="row between"><b>'+esc(i.title)+'</b>'+tag(i.status)+'</div><div class="muted" style="margin:8px 0;line-height:1.7">'+ROLES[i.owner].name+"（"+ROLES[i.owner].label+"） · "+esc(i.cat)+"<br>"+esc(i.result)+'</div><div class="action-bar"><button class="btn gray sm" onclick="toast(\'异议登记入口（演示）：实名提交，3个工作日内反馈\')">提出异议</button><button class="btn green sm" onclick="auditAction('+i.id+',\'archive\')">模拟公示期满归档</button></div></div>';}).join(""):'<div class="empty">当前无公示中事项</div>')+
+  '<div class="sec-title">已归档（摘要）</div>'+
+  S.items.filter(function(i){return i.status==="archived";}).map(function(i){return '<div class="item-card"><div class="row between"><span class="muted">'+esc(i.cat)+'</span>'+tag("archived")+'</div><h3>'+esc(i.title)+'</h3><div class="muted">'+ROLES[i.owner].name+' · '+esc(i.end)+'</div></div>';}).join("");
+}
+
+/* ================= 启动 ================= */
+if(!location.hash){ location.hash="#/home"; }
+S.route=location.hash.replace(/^#\//,"")||"home";
+if(S.role==="admin"&&baseRoute(S.route)==="home") S.route="review";
+render();
+</script>
+</body>
+</html>
